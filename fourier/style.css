@@ -1,0 +1,57 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: sans-serif;
+    background-color: #f4f4f4;
+    color: #333;
+    margin: 0;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+.drawing-area {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin: 40px auto;
+    flex-wrap: wrap;
+}
+
+.canvas-box {
+    background-color: white;
+    width: 340px;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.canvas-box h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+canvas {
+    max-width: 100%;
+    height: auto;
+}
+
+.controls {
+    margin: 30px auto;
+}
+
+input[type="range"] {
+    width: 250px;
+    vertical-align: middle;
+}
+
+.canvas-box canvas {
+    width: 100%;
+    height: auto;
+}
