@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fourier Series Approximation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1>Fourier Series Approximation</h1>
+
+    <p>
+        フーリエ級数を使って、図形を近似してみよう。
+    </p>
+
+    <div class="drawing-area">
+        <div class="canvas-box">
+            <h2>Original</h2>
+            <canvas id="originalCanvas" width="300" height="300"></canvas>
+        </div>
+
+        <div class="canvas-box">
+            <h2>Epicycles</h2>
+            <canvas id="epicycleCanvas" width="500" height="500"></canvas>
+        </div>
+    </div>
+
+    <div class="controls">
+        <label for="order">Approximation Order:</label>
+        <input type="range" id="order" min="1" max="30" value="5">
+        <span id="orderValue">5</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -59,6 +59,66 @@ function sampleStar(count = 400) {
 }
 
 
+function convertToComplex(points) {
+    const centerX = originalCanvas.width / 2;
+    const centerY = originalCanvas.height / 2;
+
+    return points.map(point => ({
+        re: point.x - centerX,
+        im: centerY - point.y
+    }));
+}
+
+
+function resampleClosedPath(points, count = 400) {
+    if (points.length < 2) return [];
+
+    const lengths = [];
+    let totalLength = 0;
+
+    // 各点の間の距離を計算
+    for (let i = 0; i < points.length; i++) {
+        const p1 = points[i];
+        const p2 = points[(i + 1) % points.length];
+
+        const length = Math.hypot(
+            p2.x - p1.x,
+            p2.y - p1.y
+        );
+
+        lengths.push(length);
+        totalLength += length;
+    }
+
+    const samples = [];
+
+    // 図形の周囲から等間隔に点を取り出す
+    for (let j = 0; j < count; j++) {
+        let distance = j * totalLength / count;
+        let index = 0;
+
+        while (distance > lengths[index]) {
+            distance -= lengths[index];
+            index++;
+        }
+
+        const p1 = points[index];
+        const p2 = points[(index + 1) % points.length];
+
+        const ratio = lengths[index] === 0
+            ? 0
+            : distance / lengths[index];
+
+        samples.push({
+            x: p1.x * (1 - ratio) + p2.x * ratio,
+            y: p1.y * (1 - ratio) + p2.y * ratio
+        });
+    }
+
+    return samples;
+}
+
+
 function calculateFourier(samples, maxFrequency = 30) {
     const M = samples.length;
     const coefficients = [];
@@ -144,6 +204,81 @@ function drawStar() {
     originalCtx.lineWidth = 3;
     originalCtx.stroke();
 }
+
+// お絵かき機能
+let isDrawing = false;
+let drawnPoints = [];
+
+originalCanvas.addEventListener("mousedown", (event) => {
+    isDrawing = true;
+
+    // 前に描いた線を消す
+    originalCtx.clearRect(0, 0, originalCanvas.width, originalCanvas.height);
+    drawnPoints = [];
+
+    const rect = originalCanvas.getBoundingClientRect();
+
+    const x = (event.clientX - rect.left)
+        * originalCanvas.width / rect.width;
+
+    const y = (event.clientY - rect.top)
+        * originalCanvas.height / rect.height;
+
+    // 最初の点を保存
+    drawnPoints.push({ x, y });
+
+    originalCtx.beginPath();
+    originalCtx.moveTo(x, y);
+});
+
+originalCanvas.addEventListener("mousemove", (event) => {
+    if (!isDrawing) return;
+    console.log("マウスを動かしています");
+
+    const rect = originalCanvas.getBoundingClientRect();
+
+    const x = (event.clientX - rect.left)
+        * originalCanvas.width / rect.width;
+
+    const y = (event.clientY - rect.top)
+        * originalCanvas.height / rect.height;
+
+    drawnPoints.push({ x, y });
+
+    originalCtx.lineTo(x, y);
+
+    originalCtx.strokeStyle = "#333";
+    originalCtx.lineWidth = 3;
+    originalCtx.lineCap = "round";
+    originalCtx.lineJoin = "round";
+
+    originalCtx.stroke();
+});
+
+originalCanvas.addEventListener("mouseup", () => {
+    isDrawing = false;
+
+    if (drawnPoints.length < 2) return;
+
+    // 点を等間隔に並べ直す
+    const resampledPoints = resampleClosedPath(drawnPoints, 400);
+
+    // 複素数に変換
+    const samples = convertToComplex(resampledPoints);
+
+    // フーリエ係数を計算
+    coefficients = calculateFourier(samples, 30);
+
+    // 軌跡をリセット
+    tracePoints = [];
+    animationTime = 0;
+
+    console.log("フーリエ係数:", coefficients);
+});
+
+originalCanvas.addEventListener("mouseleave", () => {
+    isDrawing = false;
+});
 
 
 function drawEpicycles(order, time) {
@@ -244,8 +379,7 @@ function animateEpicycles() {
 
 drawStar();
 
-const samples = sampleStar(400);
-const coefficients = calculateFourier(samples, 30);
+let coefficients = calculateFourier(sampleStar(400), 30);
 
 // スライダーと数字を取得
 const orderSlider = document.getElementById("order");
