@@ -330,6 +330,7 @@ originalCanvas.addEventListener("mouseup", () => {
 
     // 軌跡をリセット
     tracePoints = [];
+    resetComparisonTraces();
     animationTime = 0;
 
     console.log("フーリエ係数:", coefficients);
@@ -340,7 +341,7 @@ originalCanvas.addEventListener("mouseleave", () => {
 });
 
 
-function drawEpicycles(order, time) {
+function drawEpicycles(order,time,clearCanvas = true,color = null,trace = tracePoints) {
     // 指定した次数までの係数を取り出す
     // 半径の大きい円から順番に並べる
     const terms = coefficients
@@ -355,11 +356,13 @@ function drawEpicycles(order, time) {
     let x = epicycleCanvas.width / 2;
     let y = epicycleCanvas.height / 2;
 
-    epicycleCtx.clearRect(
-        0, 0,
-        epicycleCanvas.width,
-        epicycleCanvas.height
-    );
+    if (clearCanvas) {
+        epicycleCtx.clearRect(
+            0, 0,
+            epicycleCanvas.width,
+            epicycleCanvas.height
+        );
+    }
     if (coefficients.length === 0) return;
 
     for (const c of terms) {
@@ -372,7 +375,9 @@ function drawEpicycles(order, time) {
         epicycleCtx.arc(x, y, radius, 0, 2 * Math.PI);
         epicycleCtx.strokeStyle = "#bbbbbb";
         epicycleCtx.lineWidth = 1;
+        epicycleCtx.globalAlpha = color ? 0.35 : 1;
         epicycleCtx.stroke();
+        epicycleCtx.globalAlpha = 1;
 
         // 円の先端までのベクトルを描く
         const nextX = x + radius * Math.cos(angle);
@@ -381,7 +386,7 @@ function drawEpicycles(order, time) {
         epicycleCtx.beginPath();
         epicycleCtx.moveTo(x, y);
         epicycleCtx.lineTo(nextX, nextY);
-        epicycleCtx.strokeStyle = "#2563eb";
+        epicycleCtx.strokeStyle = color ?? "#2563eb";
         epicycleCtx.lineWidth = 2;
         epicycleCtx.stroke();
 
@@ -392,22 +397,22 @@ function drawEpicycles(order, time) {
     // 最後の円の先端
     
     // 軌跡を保存
-    tracePoints.push({ x, y });
+    trace.push({ x, y });
 
-    if (tracePoints.length > 1000) {
-        tracePoints.shift();
+    if (trace.length > 1000) {
+        trace.shift();
     }
 
     // 軌跡を描画
-    if (tracePoints.length > 1) {
+    if (trace.length > 1) {
         epicycleCtx.beginPath();
-        epicycleCtx.moveTo(tracePoints[0].x, tracePoints[0].y);
+        epicycleCtx.moveTo(trace[0].x, trace[0].y);
 
-        for (let i = 1; i < tracePoints.length; i++) {
-            epicycleCtx.lineTo(tracePoints[i].x, tracePoints[i].y);
+        for (let i = 1; i < trace.length; i++) {
+            epicycleCtx.lineTo(trace[i].x, trace[i].y);
         }
 
-        epicycleCtx.strokeStyle = "#e34b4b";
+        epicycleCtx.fillStyle = color ?? "#e34b4b";
         epicycleCtx.lineWidth = 2;
         epicycleCtx.stroke();
     }
@@ -420,15 +425,64 @@ function drawEpicycles(order, time) {
 
 }
 
+function drawComparison(time) {
+    const orders = [1, 5, 10, 20, 30];
+
+    const startColor = [37, 99, 235];   // 青
+    const endColor = [249, 115, 22];    // オレンジ
+
+    const parulaColors = [
+        [53, 42, 135],
+        [15, 92, 221],
+        [18, 160, 180],
+        [90, 200, 100],
+        [249, 230, 35]
+    ];
+
+    const colors = parulaColors.map(color => {
+        return `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+    });
+
+    // Canvasを一度だけ消去
+    epicycleCtx.clearRect(
+        0, 0,
+        epicycleCanvas.width,
+        epicycleCanvas.height
+    );
+
+    // 4種類の円をそれぞれ描画
+    orders.forEach((order, index) => {
+        drawEpicycles(
+            order,
+            time,
+            false,
+            colors[index],
+            comparisonTraces[index]
+        );
+    });
+}
+
 let tracePoints = [];
+let comparisonTraces = [
+    [],
+    [],
+    [],
+    [],
+    []
+];
 let animationTime = 0;
 let currentOrder = 5;
 
 let animationSpeed = 0.004;
 let isPaused = false;
+let currentMode = "normal";
 
 function animateEpicycles() {
-    drawEpicycles(currentOrder, animationTime);
+    if (currentMode === "normal") {
+        drawEpicycles(currentOrder, animationTime);
+    } else {
+        drawComparison(animationTime);
+    }
 
     if (!isPaused) {
         animationTime += animationSpeed;
@@ -439,6 +493,16 @@ function animateEpicycles() {
     }
 
     requestAnimationFrame(animateEpicycles);
+}
+
+function resetComparisonTraces() {
+    comparisonTraces = [
+        [],
+        [],
+        [],
+        [],
+        []
+    ];
 }
 
 drawSampleShape(createStar());
@@ -479,6 +543,7 @@ clearButton.addEventListener("click", () => {
 
     // 軌跡と時間をリセット
     tracePoints = [];
+    resetComparisonTraces();
     animationTime = 0;
 
     // Canvasを消去
@@ -528,6 +593,7 @@ sampleButtons.forEach(button => {
 
         // 軌跡と時間をリセット
         tracePoints = [];
+        resetComparisonTraces();
         animationTime = 0;
     });
 });
@@ -550,4 +616,16 @@ pauseButton.addEventListener("click", () => {
     } else {
         pauseButton.textContent = "一時停止";
     }
+});
+
+// モード切り替え
+const normalModeButton = document.getElementById("normalModeButton");
+const compareModeButton = document.getElementById("compareModeButton");
+
+normalModeButton.addEventListener("click", () => {
+    currentMode = "normal";
+});
+
+compareModeButton.addEventListener("click", () => {
+    currentMode = "compare";
 });

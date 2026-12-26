@@ -128,3 +128,27 @@ input[type="range"] {
 #pauseButton:hover {
     background-color: #eee;
 }
+
+.mode-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+#normalModeButton,
+#compareModeButton {
+    padding: 8px 20px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: white;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+#normalModeButton:hover,
+#compareModeButton:hover {
+    background-color: #eee;
+}
