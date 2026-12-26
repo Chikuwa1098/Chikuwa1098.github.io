@@ -55,3 +55,59 @@ input[type="range"] {
     width: 100%;
     height: auto;
 }
+
+.canvas-container {
+    position: relative;
+    width: fit-content;
+    margin: 0 auto;
+}
+
+#drawingHint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #aaa;
+    font-size: 14px;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.control-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.control-description {
+    color: #666;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.slider-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 15px 0;
+}
+
+.slider-area input {
+    width: 250px;
+}
+
+#clearButton {
+    padding: 8px 20px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: white;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#clearButton:hover {
+    background-color: #eee;
+}

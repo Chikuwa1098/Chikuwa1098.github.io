@@ -212,6 +212,9 @@ let drawnPoints = [];
 originalCanvas.addEventListener("mousedown", (event) => {
     isDrawing = true;
 
+    const drawingHint = document.getElementById("drawingHint");
+    drawingHint.style.display = "none";
+
     // 前に描いた線を消す
     originalCtx.clearRect(0, 0, originalCanvas.width, originalCanvas.height);
     drawnPoints = [];
@@ -301,6 +304,7 @@ function drawEpicycles(order, time) {
         epicycleCanvas.width,
         epicycleCanvas.height
     );
+    if (coefficients.length === 0) return;
 
     for (const c of terms) {
         const radius = Math.hypot(c.re, c.im) * scale;
@@ -398,6 +402,38 @@ function updateApproximation() {
 
 // スライダーが動いたときに実行
 orderSlider.addEventListener("input", updateApproximation);
+
+// Clearボタン
+const clearButton = document.getElementById("clearButton");
+
+clearButton.addEventListener("click", () => {
+    const drawingHint = document.getElementById("drawingHint");
+    drawingHint.style.display = "block";
+    
+    // 描画データをリセット
+    drawnPoints = [];
+    isDrawing = false;
+
+    // フーリエ係数をリセット
+    coefficients = [];
+
+    // 軌跡と時間をリセット
+    tracePoints = [];
+    animationTime = 0;
+
+    // Canvasを消去
+    originalCtx.clearRect(
+        0, 0,
+        originalCanvas.width,
+        originalCanvas.height
+    );
+
+    epicycleCtx.clearRect(
+        0, 0,
+        epicycleCanvas.width,
+        epicycleCanvas.height
+    );
+});
 
 // 最初の表示
 updateApproximation();

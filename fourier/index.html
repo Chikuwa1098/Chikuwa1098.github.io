@@ -9,28 +9,45 @@
 </head>
 
 <body>
-    <h1>Fourier Series Approximation</h1>
+    <h1>フーリエ級数による図形の再構成</h1>
 
-    <p>
-        フーリエ級数を使って、図形を近似してみよう。
+    <p class="intro">
+        自由に描いた図形を、フーリエ級数で再現してみよう。
     </p>
 
+    <p class="description">
+        左側に好きな図形を描くと、右側でフーリエ級数を使って再現します。
+        近似の次数を変えながら、図形がどのように再構成されていくか観察してみましょう。
+    </p>
     <div class="drawing-area">
         <div class="canvas-box">
-            <h2>Original</h2>
-            <canvas id="originalCanvas" width="300" height="300"></canvas>
+            <h2>元の図形</h2>
+            <div class="canvas-container">
+                <canvas id="originalCanvas" width="300" height="300"></canvas>
+                <div id="drawingHint">ここに図形を描いてください</div>
+            </div>
         </div>
 
         <div class="canvas-box">
-            <h2>Epicycles</h2>
+            <h2>再構成された図形</h2>
             <canvas id="epicycleCanvas" width="500" height="500"></canvas>
         </div>
     </div>
 
     <div class="controls">
-        <label for="order">Approximation Order:</label>
-        <input type="range" id="order" min="1" max="30" value="5">
-        <span id="orderValue">5</span>
+        <p class="control-title">近似の細かさ</p>
+
+        <p class="control-description">
+            スライダーを右に動かすと、使用する周波数成分が増え、元の図形に近づきます。
+        </p>
+
+        <div class="slider-area">
+            <span>粗い</span>
+            <input type="range" id="order" min="1" max="30" value="5">
+            <span>細かい</span>
+        </div>
+
+        <p>近似の次数：<span id="orderValue">5</span></p>
     </div>
 
     <button id="clearButton">Clear</button>
