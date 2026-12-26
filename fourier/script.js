@@ -34,6 +34,44 @@ function createStar() {
     return points;
 }
 
+// ハート形の頂点を作る
+function createHeart() {
+    const points = [];
+
+    for (let i = 0; i < 100; i++) {
+        const t = 2 * Math.PI * i / 100;
+
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = 13 * Math.cos(t)
+            - 5 * Math.cos(2 * t)
+            - 2 * Math.cos(3 * t)
+            - Math.cos(4 * t);
+
+        points.push({
+            re: x * 7,
+            im: y * 7
+        });
+    }
+
+    return points;
+}
+
+// 楕円の頂点を作る
+function createEllipse() {
+    const points = [];
+
+    for (let i = 0; i < 100; i++) {
+        const t = 2 * Math.PI * i / 100;
+
+        points.push({
+            re: 120 * Math.cos(t),
+            im: 75 * Math.sin(t)
+        });
+    }
+
+    return points;
+}
+
 function sampleStar(count = 400) {
     const vertices = createStar();
     const samples = [];
@@ -179,10 +217,13 @@ function reconstructShape(coefficients, order, count = 400) {
 
 
 // Canvasに星形を描く
-function drawStar() {
-    const points = createStar();
-
-    originalCtx.clearRect(0, 0, 300, 300);
+// サンプル図形をCanvasに描く
+function drawSampleShape(points) {
+    originalCtx.clearRect(
+        0, 0,
+        originalCanvas.width,
+        originalCanvas.height
+    );
 
     originalCtx.beginPath();
 
@@ -203,6 +244,21 @@ function drawStar() {
     originalCtx.strokeStyle = "#333";
     originalCtx.lineWidth = 3;
     originalCtx.stroke();
+}
+
+// 図形の種類に応じて座標を取得
+function getSampleShape(shape) {
+    if (shape === "star") {
+        return createStar();
+    }
+
+    if (shape === "heart") {
+        return createHeart();
+    }
+
+    if (shape === "ellipse") {
+        return createEllipse();
+    }
 }
 
 // お絵かき機能
@@ -368,10 +424,15 @@ let tracePoints = [];
 let animationTime = 0;
 let currentOrder = 5;
 
+let animationSpeed = 0.004;
+let isPaused = false;
+
 function animateEpicycles() {
     drawEpicycles(currentOrder, animationTime);
 
-    animationTime += 0.004;
+    if (!isPaused) {
+        animationTime += animationSpeed;
+    }
 
     if (animationTime >= 1) {
         animationTime -= 1;
@@ -380,10 +441,9 @@ function animateEpicycles() {
     requestAnimationFrame(animateEpicycles);
 }
 
+drawSampleShape(createStar());
 
-drawStar();
-
-let coefficients = calculateFourier(sampleStar(400), 30);
+let coefficients = calculateFourier(sampleStar(400), 30);;
 
 // スライダーと数字を取得
 const orderSlider = document.getElementById("order");
@@ -438,3 +498,56 @@ clearButton.addEventListener("click", () => {
 // 最初の表示
 updateApproximation();
 animateEpicycles();
+
+// サンプル図形のボタン
+const sampleButtons = document.querySelectorAll(".sample-button");
+
+sampleButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        const shape = button.dataset.shape;
+
+        // 図形の座標を取得
+        const points = getSampleShape(shape);
+
+        // 左側に図形を表示
+        drawSampleShape(points);
+
+        // フーリエ係数を計算
+        let samples;
+
+        if (shape === "star") {
+            samples = sampleStar(400);
+        } else {
+            samples = points;
+        }
+
+        coefficients = calculateFourier(samples, 30);
+
+        // 案内文を非表示
+        document.getElementById("drawingHint").style.display = "none";
+
+        // 軌跡と時間をリセット
+        tracePoints = [];
+        animationTime = 0;
+    });
+});
+
+// 再生速度の変更
+const speedSlider = document.getElementById("speedSlider");
+
+speedSlider.addEventListener("input", () => {
+    animationSpeed = Number(speedSlider.value) * 0.001;
+});
+
+// 一時停止・再開
+const pauseButton = document.getElementById("pauseButton");
+
+pauseButton.addEventListener("click", () => {
+    isPaused = !isPaused;
+
+    if (isPaused) {
+        pauseButton.textContent = "再開";
+    } else {
+        pauseButton.textContent = "一時停止";
+    }
+});

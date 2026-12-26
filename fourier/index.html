@@ -26,6 +26,13 @@
                 <canvas id="originalCanvas" width="300" height="300"></canvas>
                 <div id="drawingHint">ここに図形を描いてください</div>
             </div>
+
+            <div class="sample-shapes">
+                <p>サンプル図形</p>
+                <button class="sample-button" data-shape="star">星形</button>
+                <button class="sample-button" data-shape="heart">ハート</button>
+                <button class="sample-button" data-shape="ellipse">楕円</button>
+            </div>
         </div>
 
         <div class="canvas-box">
@@ -48,6 +55,29 @@
         </div>
 
         <p>近似の次数：<span id="orderValue">5</span></p>
+    </div>
+
+    <div class="playback-controls">
+        <p class="control-title">アニメーション設定</p>
+
+        <div class="slider-area">
+            <span>遅い</span>
+            <input
+                type="range"
+                id="speedSlider"
+                min="1"
+                max="10"
+                value="4"
+            >
+            <span>速い</span>
+        </div>
+
+        <button id="pauseButton">一時停止</button>
+    </div>
+
+    <div class="mode-controls">
+        <button id="normalModeButton">通常モード</button>
+        <button id="compareModeButton">比較モード</button>
     </div>
 
     <button id="clearButton">Clear</button>

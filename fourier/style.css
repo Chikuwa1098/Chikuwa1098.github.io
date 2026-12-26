@@ -98,6 +98,7 @@ input[type="range"] {
 }
 
 #clearButton {
+    width: 110px;
     padding: 8px 20px;
     border: 1px solid #ccc;
     border-radius: 6px;
@@ -109,5 +110,21 @@ input[type="range"] {
 }
 
 #clearButton:hover {
+    background-color: #eee;
+}
+
+#pauseButton {
+    width: 110px;
+    padding: 8px 20px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: white;
+    color: #333;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+#pauseButton:hover {
     background-color: #eee;
 }
