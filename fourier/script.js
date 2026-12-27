@@ -507,7 +507,7 @@ function resetComparisonTraces() {
 
 // drawSampleShape(createStar());
 
-let coefficients = calculateFourier(sampleStar(400), 30);;
+let coefficients = [];
 
 // スライダーと数字を取得
 const orderSlider = document.getElementById("order");
