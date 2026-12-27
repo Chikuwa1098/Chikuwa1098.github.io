@@ -505,7 +505,7 @@ function resetComparisonTraces() {
     ];
 }
 
-drawSampleShape(createStar());
+// drawSampleShape(createStar());
 
 let coefficients = calculateFourier(sampleStar(400), 30);;
 
