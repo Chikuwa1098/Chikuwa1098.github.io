@@ -386,7 +386,7 @@ function drawEpicycles(order,time,clearCanvas = true,color = null,trace = traceP
         epicycleCtx.beginPath();
         epicycleCtx.moveTo(x, y);
         epicycleCtx.lineTo(nextX, nextY);
-        epicycleCtx.strokeStyle = color ?? "#2563eb";
+        epicycleCtx.strokeStyle = color ?? "#d97706";
         epicycleCtx.lineWidth = 2;
         epicycleCtx.stroke();
 
@@ -412,7 +412,7 @@ function drawEpicycles(order,time,clearCanvas = true,color = null,trace = traceP
             epicycleCtx.lineTo(trace[i].x, trace[i].y);
         }
 
-        epicycleCtx.fillStyle = color ?? "#e34b4b";
+        epicycleCtx.strokeStyle = "#2563eb";
         epicycleCtx.lineWidth = 2;
         epicycleCtx.stroke();
     }
